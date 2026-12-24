@@ -1,0 +1,11 @@
+node_modules
+dist
+public/wasm
+.env
+.env.*
+!.env.example
+.vercel
+*.log
+.DS_Store
+studio-backup.tar.gz
+dedbooth_project_overview.docx

@@ -1,0 +1,3 @@
+const P: Record<string, string> = { prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', down: 'M12 4v12m-5-5l5 5 5-5M5 20h14', link: 'M10 14l4-4M8 11l-3 3a4 4 0 005 5l3-3M16 13l3-3a4 4 0 00-5-5l-3 3', camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 16a3 3 0 100-6 3 3 0 000 6z' };
+export const Icon = ({ n }: { n: string }) => <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={P[n]} /></svg>;
+export async function copy(text: string) { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } }

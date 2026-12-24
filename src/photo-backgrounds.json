@@ -1,0 +1,234 @@
+[
+ {
+  "id": "sofa",
+  "name": "Sunday sofa",
+  "cat": "vintage",
+  "creator": "Naomi H\u00e9bert",
+  "source": "https://stocksnap.io/photo/house-interior-ZZ1IHRDEML",
+  "license": "CC0"
+ },
+ {
+  "id": "library",
+  "name": "The reading room",
+  "cat": "vintage",
+  "creator": "Mike Birdy",
+  "source": "https://stocksnap.io/photo/house-home-6KJ12UWOKQ",
+  "license": "CC0"
+ },
+ {
+  "id": "kitchen",
+  "name": "Slow morning",
+  "cat": "vintage",
+  "creator": "Kelly Ishmael",
+  "source": "https://stocksnap.io/photo/dining-room-DYTXNUKGP2",
+  "license": "CC0"
+ },
+ {
+  "id": "windowlight",
+  "name": "Window light",
+  "cat": "studio",
+  "creator": "Matt Bango",
+  "source": "https://stocksnap.io/photo/room-window-T3QP4DRXS2",
+  "license": "CC0"
+ },
+ {
+  "id": "lantern",
+  "name": "Lantern room",
+  "cat": "romantic",
+  "creator": "World Travel Adventures",
+  "source": "https://stocksnap.io/photo/modern-room-ORRHZ1VULX",
+  "license": "CC0"
+ },
+ {
+  "id": "flat",
+  "name": "Bright flat",
+  "cat": "romantic",
+  "creator": "Sylwia Pietruszka",
+  "source": "https://stocksnap.io/photo/bed-table-FND1JADL6W",
+  "license": "CC0"
+ },
+ {
+  "id": "archway",
+  "name": "Courtyard arch",
+  "cat": "romantic",
+  "creator": "Bob Richards",
+  "source": "https://stocksnap.io/photo/architecture-walkway-ADXNRVTWGQ",
+  "license": "CC0"
+ },
+ {
+  "id": "tulips",
+  "name": "Tulip field",
+  "cat": "romantic",
+  "creator": "Tricia Gray",
+  "source": "https://stocksnap.io/photo/tulips-background-KHTKEWHUXH",
+  "license": "CC0"
+ },
+ {
+  "id": "beach",
+  "name": "White sand",
+  "cat": "outdoor",
+  "creator": "Flo Dahm",
+  "source": "https://stocksnap.io/photo/beach-summer-0M1SPKYTR4",
+  "license": "CC0"
+ },
+ {
+  "id": "boardwalk",
+  "name": "Boardwalk",
+  "cat": "outdoor",
+  "creator": "Michal Kulesza",
+  "source": "https://stocksnap.io/photo/forest-woods-F8IX8796HF",
+  "license": "CC0"
+ },
+ {
+  "id": "pines",
+  "name": "Tall pines",
+  "cat": "outdoor",
+  "creator": "Lukasz Szmigiel",
+  "source": "https://stocksnap.io/photo/trees-forest-ZJOY89B3SM",
+  "license": "CC0"
+ },
+ {
+  "id": "meadow",
+  "name": "Valley path",
+  "cat": "outdoor",
+  "creator": "Lili Popper",
+  "source": "https://stocksnap.io/photo/green-grass-T1VA15FJXL",
+  "license": "CC0"
+ },
+ {
+  "id": "bokeh",
+  "name": "City lights",
+  "cat": "urban",
+  "creator": "Israel Sundseth",
+  "source": "https://stocksnap.io/photo/blurry-lights-A98A7B869A",
+  "license": "CC0"
+ },
+ {
+  "id": "dusk",
+  "name": "Downtown dusk",
+  "cat": "urban",
+  "creator": "Verne Ho",
+  "source": "https://stocksnap.io/photo/cityscape-skyline-KDOIQSH4ZW",
+  "license": "CC0"
+ },
+ {
+  "id": "coffee",
+  "name": "Corner coffee",
+  "cat": "urban",
+  "creator": "Afta Putta Gunawan",
+  "source": "https://stocksnap.io/photo/restaurant-bar-THXU08ODDE",
+  "license": "CC0"
+ },
+ {
+  "id": "townhouse",
+  "name": "Number ten-ish",
+  "cat": "urban",
+  "creator": "Jamie Street",
+  "source": "https://stocksnap.io/photo/house-home-6ORKJ6YBK1",
+  "license": "CC0"
+ },
+ {
+  "id": "bluewall",
+  "name": "Blue wall",
+  "cat": "urban",
+  "creator": "Vincent Giersch",
+  "source": "https://stocksnap.io/photo/house-home-JSDM8PE5C5",
+  "license": "CC0"
+ },
+ {
+  "id": "blossom",
+  "name": "Spring blossom",
+  "cat": "seasonal",
+  "creator": "Bonnie Moreland",
+  "source": "https://stocksnap.io/photo/cherry-blossom-NFZY0LCRS6",
+  "license": "CC0"
+ },
+ {
+  "id": "shore",
+  "name": "Summer shore",
+  "cat": "seasonal",
+  "creator": "Ben Warren",
+  "source": "https://stocksnap.io/photo/beach-sand-MAL3ZLU54C",
+  "license": "CC0"
+ },
+ {
+  "id": "avenue",
+  "name": "Autumn avenue",
+  "cat": "seasonal",
+  "creator": "Johannes Plenio",
+  "source": "https://stocksnap.io/photo/city-park-T1OTQKYUPM",
+  "license": "CC0"
+ },
+ {
+  "id": "amber",
+  "name": "Amber woods",
+  "cat": "seasonal",
+  "creator": "Lukasz Szmigiel",
+  "source": "https://stocksnap.io/photo/trees-forest-8SDKBCVSCM",
+  "license": "CC0"
+ },
+ {
+  "id": "snowpines",
+  "name": "Snowed pines",
+  "cat": "seasonal",
+  "creator": "Ian Schneider",
+  "source": "https://stocksnap.io/photo/trees-forest-P0NXH7XVCS",
+  "license": "CC0"
+ },
+ {
+  "id": "snowbench",
+  "name": "Winter bench",
+  "cat": "seasonal",
+  "creator": "Jessica Lewis",
+  "source": "https://stocksnap.io/photo/snow-bench-KROEOZYPVN",
+  "license": "CC0"
+ },
+ {
+  "id": "clouds",
+  "name": "Above the clouds",
+  "cat": "fantasy",
+  "creator": "Lukasz Lada",
+  "source": "https://stocksnap.io/photo/clouds-sky-RS4TH6WXVS",
+  "license": "CC0"
+ },
+ {
+  "id": "stars",
+  "name": "Under the stars",
+  "cat": "fantasy",
+  "creator": "Nathan Anderson",
+  "source": "https://stocksnap.io/photo/clouds-sky-ZC3PTKUX35",
+  "license": "CC0"
+ },
+ {
+  "id": "sunset",
+  "name": "Violet tide",
+  "cat": "fantasy",
+  "creator": "Igor Kasalovic",
+  "source": "https://stocksnap.io/photo/sunset-purple-RSZ1ZLB48J",
+  "license": "CC0"
+ },
+ {
+  "id": "cabin",
+  "name": "Sea cabin",
+  "cat": "fantasy",
+  "creator": "Sergei Gussev",
+  "source": "https://stocksnap.io/photo/window-view-VTNNBQLDPH",
+  "license": "CC0"
+ },
+ {
+  "id": "balloons",
+  "name": "Pastel balloons",
+  "cat": "occasion",
+  "creator": "Altered Reality",
+  "source": "https://stocksnap.io/photo/happy-birthday-ICAFQZXX7W",
+  "license": "CC0"
+ },
+ {
+  "id": "brickparty",
+  "name": "Party wall",
+  "cat": "occasion",
+  "creator": "Sofiya Levchenko",
+  "source": "https://stocksnap.io/photo/wall-inside-D7XN8BXAH7",
+  "license": "CC0"
+ }
+]
