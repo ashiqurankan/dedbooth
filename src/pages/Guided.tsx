@@ -14,6 +14,18 @@ import { Figure } from '../ui/figures';
 import { FilterThumb } from '../ui/FilterThumb';
 import { Live } from '../ui/Live';
 
+/** Things to try together. The words are the same on both screens. */
+const IDEAS: { id: string; name: string; how: string }[] = [
+  { id: 'free', name: 'Anything', how: 'You are in the same picture. Move towards each other until you touch.' },
+  { id: 'arm', name: 'Arm around', how: 'One of you reaches an arm out sideways. The other steps in until it is round their shoulders.' },
+  { id: 'hug', name: 'Hug', how: 'Turn to face each other, step in and wrap your arms round.' },
+  { id: 'kiss', name: 'Kiss', how: 'Turn side-on and lean in slowly until you meet on screen.' },
+  { id: 'heads', name: 'Heads together', how: 'Lean your heads towards each other until they touch.' },
+  { id: 'shake', name: 'Handshake', how: 'Reach across with one hand and line your palms up on screen.' },
+  { id: 'five', name: 'High five', how: 'Raise the hand nearest the other person until your palms meet.' },
+  { id: 'back', name: 'Back to back', how: 'Turn your backs to each other, then look at the camera.' },
+];
+const TIPS = { turn: 'Turn your phone sideways so your arms fit in', back: 'Move back a little so your arms fit in', hand: 'Your hand is leaving your camera\'s view' };
 const ENDED: Partial<Record<Status, string>> = { gone: 'This room has closed', full: 'This room already has two people', replaced: 'You opened this room in another tab' };
 
 /** The print you are about to make. The caption fills in as you type. */
@@ -75,10 +87,12 @@ function Session({ camera, roomId, onAlone, onLeave }: { camera: Camera; roomId?
   const partner = seats[1 - you], here = !!partner?.here, layout = layoutById(look.layout), flow = look.flow ?? 'format', d = outDims(look.aspect, 1080);
   useEffect(() => { if (status === 'live') setMet(true); }, [status]);
   const link = `${location.origin}/j/${roomId}`, share = async () => { if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: 'Join me in the photobooth', url: link }); return; } catch { /* copy instead */ } } b.say(await copy(link) ? 'Link copied' : link); };
-  const backgrounds = useMemo<Item[]>(() => [{ id: 'camera', name: roomId ? 'Your own rooms' : 'Your own room' }, ...BACKGROUNDS], [roomId]);
+  const backgrounds = useMemo<Item[]>(() => roomId ? [...BACKGROUNDS, { id: 'camera', name: 'Your own rooms' }] : [{ id: 'camera', name: 'Your own room' }, ...BACKGROUNDS], [roomId]);
+  const pose = !!roomId && look.bg.id !== 'camera', idea = IDEAS.find(i => i.id === look.idea) ?? IDEAS[0], { refit } = b;
+  useEffect(() => { if (flow === 'pose') refit(); }, [flow, refit]);
   const shoot = () => { const o = { count: layout.n, gap: 5200, wait: 3400, layout: layout.id }; if (b.room.current) b.room.current.shoot(o); else void b.shoot({ ...o, id: uid() + uid(), by: 0, at: Date.now() + 4000 }); };
   const stage = (swipe: ((d: 1 | -1) => void) | undefined, over: ReactNode) => <Live canvas={b.canvas} ratio={d.w / d.h} onSwipe={swipe}>{over}
-    {phase === 'idle' && look.bg.id !== 'camera' && (b.segError ? <div className="hint top">{b.segError}</div> : !b.segReady ? <div className="hint top">Getting the cut-out ready…</div> : !b.me.fit ? <div className="hint top">Step into view</div> : null)}</Live>;
+    {phase === 'idle' && look.bg.id !== 'camera' && (b.segError ? <div className="hint top">{b.segError}</div> : !b.segReady ? <div className="hint top">Getting the cut-out ready…</div> : !b.me.fit ? <div className="hint top">Step into view</div> : flow === 'pose' && b.tip ? <div className="hint top">{TIPS[b.tip]}</div> : null)}</Live>;
 
   let view = 'booth', body: ReactNode;
   if (ENDED[status] && roomId) body = <div className="centre"><h1>{ENDED[status]}</h1><div className="row"><button className="btn pink big" onClick={onLeave}>Start again</button></div></div>;
@@ -93,7 +107,10 @@ function Session({ camera, roomId, onAlone, onLeave }: { camera: Camera; roomId?
   } else if (!met) {
     body = <div className="centre"><h1>{you === 0 && status !== 'connecting' ? 'Send this link to your person' : 'Connecting you both…'}</h1>{you === 0 && !here ? <><code className="link">{link}</code><div className="row"><button className="btn pink big" onClick={share}><Icon n="link" />Copy link</button><button className="btn quiet" onClick={onAlone}>Go in alone instead</button></div><p role="status">Waiting for them to join. This moves on by itself.</p></> : <p role="status">{here ? `${partner!.name} is here. Starting the video…` : 'Waiting for the host to come back.'}</p>}</div>;
   } else if (flow === 'effect') body = <Swiper key="e" title="Swipe to an effect" items={FILTERS} value={look.filter} onPick={filter => set({ filter, amount: 1 })} thumb={f => <FilterThumb id={f.id} />} stage={stage} action="Use this effect" onDone={() => set({ flow: 'background' })} onBack={() => set({ flow: 'format' })} />;
-  else if (flow === 'background') body = <Swiper key="b" title="Swipe to a background" items={backgrounds} value={look.bg.id} onPick={id => set({ bg: newBg(id), bg2: null })} thumb={x => <span className="thumb own">{x.id === 'camera' ? <Icon n="camera" /> : <img src={bgThumb(x.id)} alt="" loading="lazy" />}</span>} stage={stage} action="Start the timer" onDone={shoot} onBack={() => set({ flow: 'effect' })} />;
+  else if (flow === 'background') body = <Swiper key="b" title="Swipe to a background" items={backgrounds} value={look.bg.id} onPick={id => set({ bg: newBg(id), bg2: null })} thumb={x => <span className="thumb own">{x.id === 'camera' ? <Icon n="camera" /> : <img src={bgThumb(x.id)} alt="" loading="lazy" />}</span>} stage={stage} action={pose ? 'Use this background' : 'Start the timer'} onDone={() => pose ? set({ flow: 'pose' }) : shoot()} onBack={() => set({ flow: 'effect' })} />;
+  else if (flow === 'pose' && pose) body = <><h1>Get together</h1>{stage(undefined, null)}
+    <p className="how" aria-live="polite">{idea.how}</p><div className="ideas" role="group" aria-label="Pose ideas">{IDEAS.map(i => <button key={i.id} aria-pressed={i.id === idea.id} onClick={() => set({ idea: i.id })}>{i.name}</button>)}</div>
+    <div className="row next"><button className="btn quiet" onClick={() => set({ flow: 'background' })}>Back</button><button className="btn quiet" onClick={() => set({ front: look.front ? 0 : 1 })}>Swap who's in front</button><button className="btn pink big" onClick={shoot}>Start the timer</button></div></>;
   else body = <><h1>Strip or grid?</h1><div className="formats">{([['Strips', true], ['Grids', false]] as const).map(([g, strip]) => <section key={g}><h2>{g}</h2><div>{LAYOUTS.filter(l => l.strip === strip).map(l => { const a = arrange(l); return <button key={l.id} aria-pressed={layout.id === l.id} onClick={() => set({ layout: l.id, flow: 'effect' })}><span className="mini-sheet" style={{ aspectRatio: 1 / a.h }}>{a.cells.map((r, i) => <i key={i} style={{ left: r.x * 100 + '%', width: r.w * 100 + '%', top: r.y / a.h * 100 + '%', height: r.h / a.h * 100 + '%' }} />)}</span><b>{l.n} photos</b></button>; })}</div></section>)}</div></>;
 
   return <main className={`guide session ${view}`}><video ref={b.mine} className="feed" muted playsInline /><video ref={b.theirs} className="feed" muted playsInline />

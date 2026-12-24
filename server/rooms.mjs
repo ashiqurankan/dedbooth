@@ -3,7 +3,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 const token = () => randomBytes(24).toString('base64url');
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 /** Keys of the shared look that a participant may change. */
-const KEYS = new Set(['aspect', 'bg', 'bg2', 'preset', 'front', 's0', 's1', 'filter', 'amount', 'adjust', 'match', 'shadow', 'edge', 'flow', 'layout']);
+const KEYS = new Set(['aspect', 'bg', 'bg2', 'preset', 'front', 's0', 's1', 'filter', 'amount', 'adjust', 'match', 'shadow', 'edge', 'flow', 'layout', 'idea']);
 
 /**
  * Rooms live in memory only. The server passes messages between two people; it never receives

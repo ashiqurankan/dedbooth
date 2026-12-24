@@ -13,7 +13,7 @@ Browsers allow the camera only on `localhost` or HTTPS. To use a phone or invite
 
 ## Screens
 
-- `/` is the booth (`src/pages/Guided.tsx`): name, invite, strip or grid, effect, background, timed photos, download. `/j/<room>` is the same flow for the invited person.
+- `/` is the booth (`src/pages/Guided.tsx`): name, invite, strip or grid, effect, background, pose ideas (two people), timed photos, download. `/j/<room>` is the same flow for the invited person.
 - `/welcome`, `/about` and `/privacy` are plain pages.
 
 Photos exist only in the open page. There is no gallery and nothing is stored, apart from the typed name.
@@ -22,6 +22,7 @@ Photos exist only in the open page. There is no gallery and nothing is stored, a
 
 - `src/core/engine.ts`: WebGL 2 compositor. Background, shadows, cut-out people, light matching, then one filter pass.
 - `src/core/segment.ts`: MediaPipe person segmentation, on the device. A small model runs live, a larger one runs on each captured frame.
+- `src/core/nearness.ts`, `src/core/pose.ts`: who is in front, decided per body part. MediaPipe Pose (on the device) finds arms and hands. A sideways arm goes behind the other person once its hand has passed their middle, and the hand stays in front; an arm towards the camera goes in front. The engine compares the two people pixel by pixel and adds a contact shadow. Positions go to the partner over a WebRTC data channel, and with each captured frame.
 - `src/core/look.ts`: the `Look` object is the recipe for a picture, shared between both people. Also places people by head size.
 - `src/core/useBooth.ts`: camera, room, countdown and capture. `src/core/print.ts` lays out the strip or grid and types the caption.
 - `src/net/room.ts`: WebRTC between the two browsers. On capture each side sends its original frame and mask, so both render the same full-quality photo.

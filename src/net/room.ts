@@ -1,14 +1,15 @@
 import type { Look } from '../core/look';
+import { cleanParts, type Parts } from '../core/nearness';
 import { SocketLink, type Link } from './link';
 import { rpc, supabase } from './supabase';
 
 export interface Seat { name: string; here: boolean }
 export interface Shoot { id: string; by: number; at: number; count: number; gap: number; layout: string }
-export type Head = { id: string; kind: 'frame' | 'mask'; key: string; shot: number; size: number; mime: string; w: number; h: number };
+export type Head = { id: string; kind: 'frame' | 'mask'; key: string; shot: number; size: number; mime: string; w: number; h: number; near?: Parts | null };
 export type Status = 'joining' | 'waiting' | 'connecting' | 'live' | 'lost' | 'gone' | 'full' | 'replaced';
 interface Handlers {
   status(s: Status): void; roster(s: (Seat | null)[]): void; welcome(you: 0 | 1, look: Partial<Look>): void; patch(p: Partial<Look>): void;
-  shoot(s: Shoot): void; stream(s: MediaStream | null): void; file(h: Head, data: Blob): void;
+  shoot(s: Shoot): void; stream(s: MediaStream | null): void; file(h: Head, data: Blob): void; parts(p: Parts): void;
 }
 const CHUNK = 16 * 1024, AV1 = 'dedbooth-av1';
 const needsAv1 = () => { const ua = navigator.userAgent; if (/Linux/.test(ua) && !/Android/.test(ua)) return true; try { return localStorage.getItem(AV1) === '1'; } catch { return false; } };
@@ -30,7 +31,7 @@ export async function createRoom(): Promise<string> {
 export class Room {
   you: 0 | 1 = 0; seats: (Seat | null)[] = []; status: Status = 'joining';
   private av1 = needsAv1();
-  private link: Link | null = null; private pc: RTCPeerConnection | null = null; private dc: RTCDataChannel | null = null;
+  private link: Link | null = null; private pc: RTCPeerConnection | null = null; private dc: RTCDataChannel | null = null; private quick: RTCDataChannel | null = null;
   private ice: RTCIceServer[] | null = null; private gen = 0; private early: RTCIceCandidateInit[] = [];
   private offset = 0; private bestRtt = Infinity; private dead = false; private retry = 0; private timers = new Set<number>(); private watch = 0;
   private out: Partial<Look> = {}; private outTimer = 0; private sending: Promise<unknown> = Promise.resolve(); private inc: { h: Head; parts: ArrayBuffer[]; got: number } | null = null;
@@ -78,7 +79,7 @@ export class Room {
   }
   /** Only the host makes offers, so the two sides can never collide. */
   private async offer() {
-    const g = ++this.gen; const pc = this.peer(g); this.wire(pc.createDataChannel('files'));
+    const g = ++this.gen; const pc = this.peer(g); this.wire(pc.createDataChannel('files')); this.wireQuick(pc.createDataChannel('parts', { ordered: false, maxRetransmits: 0 }));
     await pc.setLocalDescription(await pc.createOffer()); if (pc === this.pc) this.send({ t: 'signal', d: { g, av1: this.av1, sdp: pc.localDescription } });
   }
   private peer(g: number) {
@@ -87,7 +88,7 @@ export class Room {
     this.codecs(pc);
     pc.onicecandidate = e => e.candidate && this.send({ t: 'signal', d: { g, ice: e.candidate } });
     pc.ontrack = e => this.on.stream(e.streams[0] ?? new MediaStream([e.track]));
-    pc.ondatachannel = e => this.wire(e.channel);
+    pc.ondatachannel = e => e.channel.label === 'parts' ? this.wireQuick(e.channel) : this.wire(e.channel);
     const again = () => { if (pc !== this.pc) return; this.drop(); this.set('connecting'); if (this.seats[1 - this.you]?.here) { if (this.you === 0) void this.offer(); else this.send({ t: 'signal', d: { again: true, av1: this.av1 } }); } else this.set('waiting'); };
     pc.onconnectionstatechange = () => {
       if (pc !== this.pc) return; clearTimeout(this.watch);
@@ -126,12 +127,16 @@ export class Room {
     } catch (e) { console.warn('signalling', e); }
   }
   private async flush(pc: RTCPeerConnection) { for (const c of this.early.splice(0)) await pc.addIceCandidate(c).catch(() => { }); }
-  private drop() { clearTimeout(this.watch); const pc = this.pc; this.pc = null; this.dc = null; this.inc = null; if (pc) { pc.onconnectionstatechange = null; pc.close(); this.on.stream(null); } }
+  private drop() { clearTimeout(this.watch); const pc = this.pc; this.pc = null; this.dc = this.quick = null; this.inc = null; if (pc) { pc.onconnectionstatechange = null; pc.close(); this.on.stream(null); } }
 
   /* --- shared look --- */
   patch(p: Partial<Look>) { Object.assign(this.out, p); this.outTimer ||= window.setTimeout(() => this.flushPatch(), 40); }
   private flushPatch() { clearTimeout(this.outTimer); this.outTimer = 0; if (Object.keys(this.out).length && this.link?.open) { this.send({ t: 'patch', p: this.out }); this.out = {}; } }
   shoot(o: { count: number; gap: number; wait: number; layout: string }) { this.flushPatch(); this.send({ t: 'shoot', ...o }); }
+
+  /** Where our arms are, many times a second. A lost message does not matter: the next one replaces it. */
+  private wireQuick(c: RTCDataChannel) { this.quick = c; c.onmessage = e => { try { this.on.parts(cleanParts(JSON.parse(e.data))); } catch { /* skip */ } }; }
+  parts(p: Parts) { if (this.quick?.readyState === 'open' && this.quick.bufferedAmount < 8192) this.quick.send(JSON.stringify(p)); }
 
   /* --- files --- */
   private wire(dc: RTCDataChannel) {

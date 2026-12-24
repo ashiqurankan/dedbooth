@@ -43,7 +43,14 @@ try {
     await Promise.all(all.map(x => x.p.waitForSelector('.rail'))); await sleep(1500);
     const swipe = async p => { const r = await p.$eval('.stage-box', e => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; }), y = r[1] + r[3] * .3; await p.mouse.move(r[0] + r[2] * .7, y); await p.mouse.down(); await p.mouse.move(r[0] + r[2] * .3, y, { steps: 6 }); await p.mouse.up(); await sleep(400); }, plate = p => p.$eval('.nameplate', e => e.textContent);
     await swipe(A.p); await swipe(A.p); const e1 = await Promise.all(all.map(x => plate(x.p))); console.log('effect after two swipes', e1); if (e1.some(x => x !== 'Kodak')) problems.push('swipe or sync is wrong'); await sleep(1500); await shot(A.p, '5-effect'); await click(A.p, 'Use this effect'); await sleep(500);
-    const last = all.at(-1); await last.p.evaluate(() => document.querySelector('.rail [aria-label="Sunday sofa"]').click()); await sleep(3500); console.log('background', await Promise.all(all.map(x => plate(x.p)))); await shot(A.p, '6-background'); await click(last.p, 'Start the timer');
+    const last = all.at(-1); await last.p.evaluate(() => document.querySelector('.rail [aria-label="Sunday sofa"]').click()); await sleep(3500); console.log('background', await Promise.all(all.map(x => plate(x.p)))); await shot(A.p, '6-background');
+    if (duo) {
+      await click(last.p, 'Use this background'); await Promise.all(all.map(x => x.p.waitForSelector('.ideas'))); await click(A.p, 'Hug', '.ideas button'); await sleep(2500);
+      console.log('idea', await Promise.all(all.map(x => x.p.$eval('.ideas [aria-pressed=true]', e => e.textContent)))); console.log('arms shared', await Promise.all(all.map(x => x.p.waitForFunction(() => document.documentElement.dataset.partner, { timeout: 15000 }).then(() => 'yes', () => { problems.push('no arm data from the other person'); return 'no'; }))));
+      console.log('ms per frame: outline, arms, and frames per second', JSON.stringify(await Promise.all(all.map(x => x.p.evaluate(async () => { let n = 0, on = true; const f = () => { n++; if (on) requestAnimationFrame(f); }; requestAnimationFrame(f); await new Promise(r => setTimeout(r, 2000)); on = false; return [document.documentElement.dataset.segMs, document.documentElement.dataset.poseMs, n / 2]; })))));
+      await shot(A.p, '6b-pose'); await click(A.p, 'Swap who'); await sleep(400); await shot(A.p, '6c-swapped');
+    }
+    await click(last.p, 'Start the timer');
     await A.p.waitForSelector('.tick', { timeout: 8000 }); await shot(A.p, '7-timer'); await A.p.waitForSelector('.side img', { timeout: 8000 }); await sleep(250); await shot(A.p, '8-frozen'); await A.p.waitForFunction(() => document.querySelectorAll('.side img').length === 2, { timeout: 12000 }); await sleep(2300); await shot(A.p, '9-stacked');
     await Promise.all(all.map(x => x.p.waitForSelector('.thanks img', { timeout: 45000 }))); await sleep(1200); for (const [i, x] of all.entries()) await shot(x.p, '10-thanks' + i);
 const files = []; for (const [k, x] of all.entries()) files.push(await pixels(x.p, await save(x, 'final' + k)));

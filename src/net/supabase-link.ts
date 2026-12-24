@@ -2,7 +2,7 @@ import { RealtimeClient, type RealtimeChannel } from '@supabase/realtime-js';
 import type { Link, LinkOptions } from './link';
 import { rpc, supabase } from './supabase';
 
-const KEYS = new Set(['aspect', 'bg', 'bg2', 'preset', 'front', 's0', 's1', 'filter', 'amount', 'adjust', 'match', 'shadow', 'edge', 'flow', 'layout']);
+const KEYS = new Set(['aspect', 'bg', 'bg2', 'preset', 'front', 's0', 's1', 'filter', 'amount', 'adjust', 'match', 'shadow', 'edge', 'flow', 'layout', 'idea']);
 const clamp = (v: unknown, lo: number, hi: number) => Math.min(hi, Math.max(lo, Number(v) || 0));
 const pick = (p: unknown) => Object.fromEntries(Object.entries(p && typeof p === 'object' ? p : {}).filter(([k]) => KEYS.has(k)));
 const BEAT = 20e3, PATIENCE = 3000;

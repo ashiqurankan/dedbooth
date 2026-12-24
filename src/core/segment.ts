@@ -2,17 +2,18 @@ import type { ImageSegmenter as Seg } from '@mediapipe/tasks-vision';
 import type { Mask } from './engine';
 
 // Everything here runs on this device. Models and runtime are served from our own origin.
-const files = { wasmLoaderPath: '/wasm/vision_wasm_internal.js', wasmBinaryPath: '/wasm/vision_wasm_internal.wasm' };
+export const files = { wasmLoaderPath: '/wasm/vision_wasm_internal.js', wasmBinaryPath: '/wasm/vision_wasm_internal.wasm' };
 // The runtime's loader passes itself through one global variable, so segmenters must start one at a time.
 let line: Promise<unknown> = Promise.resolve();
-const create = (model: string, mode: 'VIDEO' | 'IMAGE'): Promise<Seg> => { const p = line.then(() => build(model, mode)); line = p.catch(() => { }); return p; };
+export const inLine = <T,>(f: () => Promise<T>): Promise<T> => { const p = line.then(f); line = p.catch(() => { }); return p; };
+const create = (model: string, mode: 'VIDEO' | 'IMAGE') => inLine(() => build(model, mode));
 async function build(model: string, mode: 'VIDEO' | 'IMAGE'): Promise<Seg> {
   const { ImageSegmenter } = await import('@mediapipe/tasks-vision');
   // Inference on the CPU: the models are small, and it leaves the GPU to the compositor.
   return ImageSegmenter.createFromOptions(files, { baseOptions: { modelAssetPath: `/models/${model}.tflite`, delegate: 'CPU' }, runningMode: mode, outputConfidenceMasks: true, outputCategoryMask: false });
 }
 const shut = (s: Seg) => { try { s.close(); } catch { /* already gone */ } };
-const shrink = (c: HTMLCanvasElement, src: CanvasImageSource, w: number, h: number, long: number) => {
+export const shrink = (c: HTMLCanvasElement, src: CanvasImageSource, w: number, h: number, long: number) => {
   const k = long / Math.max(w, h), W = Math.round(w * k), H = Math.round(h * k); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
   c.getContext('2d', { willReadFrequently: true })!.drawImage(src, 0, 0, W, H); return c;
 };

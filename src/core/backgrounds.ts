@@ -28,6 +28,20 @@ const pleats = (dark: string, mid: string, hi: string) => (c: C) => {
   }
   c.fillStyle = lin(c, 0, H, [0, 'rgba(0,0,0,.4)'], [.25, 'rgba(0,0,0,0)'], [.8, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.35)']); c.fillRect(0, 0, W, H); speckle(c, .02);
 };
+/** Inside a photobooth: curtain behind, panelled sides, a light box above, a bench along the bottom. */
+const booth = (dark: string, mid: string, hi: string, wall: [string, string]) => (c: C) => {
+  pleats(dark, mid, hi)(c); glow(c, W / 2, H * .38, 820, '#fff1dc', .3);
+  for (const side of [0, 1]) {
+    c.save(); if (side) { c.translate(W, 0); c.scale(-1, 1); }
+    const g = c.createLinearGradient(0, 0, 190, 0); g.addColorStop(0, wall[0]); g.addColorStop(.86, wall[1]); g.addColorStop(1, wall[0]); c.fillStyle = g;
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(150, 0); c.lineTo(190, 130); c.lineTo(190, H); c.lineTo(0, H); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 5; c.strokeRect(-20, H * .2, 150, H * .56);
+    const s = c.createLinearGradient(190, 0, 330, 0); s.addColorStop(0, 'rgba(0,0,0,.5)'); s.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = s; c.fillRect(190, 0, 140, H); c.restore();
+  }
+  c.fillStyle = lin(c, 0, 130, [0, wall[0]], [1, wall[1]]); c.beginPath(); c.moveTo(150, 0); c.lineTo(W - 150, 0); c.lineTo(W - 190, 100); c.lineTo(190, 100); c.fill();
+  c.fillStyle = '#fff6e6'; c.fillRect(260, 34, W - 520, 40); glow(c, W / 2, 54, 720, '#ffe9c4', .5);
+  c.fillStyle = lin(c, H * .9, H, [0, 'rgba(0,0,0,.55)'], [.12, wall[0]], [1, wall[1]]); c.fillRect(150, H * .92, W - 300, H * .08); speckle(c, .02);
+};
 const heart = (c: C, x: number, y: number, s: number, rot = 0) => {
   c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); c.beginPath(); c.moveTo(0, .9); c.bezierCurveTo(-1.5, -.1, -.9, -1.1, 0, -.4); c.bezierCurveTo(.9, -1.1, 1.5, -.1, 0, .9); c.fill(); c.restore();
 };
@@ -41,6 +55,9 @@ const bokeh = (base: [string, string], cols: string[], n: number, seed: number) 
 };
 
 const DRAWN: Record<string, [string, string, (c: C) => void]> = {
+  'd-booth': ['Photobooth', 'booth', booth('#4d0710', '#9c1826', '#cf4048', ['#3a241a', '#6a4430'])],
+  'd-boothgreen': ['Green photobooth', 'booth', booth('#07251f', '#13523f', '#2f806a', ['#b9a88c', '#e2d5bd'])],
+  'd-boothblue': ['Blue photobooth', 'booth', booth('#0d1c40', '#1f3f7d', '#4a72bb', ['#7e8288', '#c3c7cb'])],
   'd-white': ['White paper', 'studio', paper('#eeeeec', '#dcdcd9', .6, .14)],
   'd-beige': ['Beige paper', 'studio', paper('#d9c7ae', '#c5b092', .4, .28)],
   'd-black': ['Black paper', 'studio', paper('#26282a', '#17181a', .16, .55)],
